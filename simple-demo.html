@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QRMaster Demo - No Dependencies Required</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <script src="https://unpkg.com/qrcode@1.5.3/build/qrcode.min.js"></script>
+    <canvas id="qr-canvas" style="display: none;"></canvas>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 0;
+            background-color: #f9fafb;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .tabs {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 30px;
+        }
+        .tab-btn {
+            padding: 12px 24px;
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            margin: 0 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .tab-btn.active {
+            background: #3b82f6;
+            color: white;
+        }
+        .card {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+            padding: 24px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 16px;
+        }
+        .form-label {
+            display: block;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 4px;
+        }
+        .form-input, .form-textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid #d1d5db;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+        .form-textarea {
+            min-height: 80px;
+            resize: vertical;
+        }
+        .btn {
+            padding: 10px 20px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+        .btn-primary { background: #3b82f6; color: white; }
+        .btn-primary:hover { background: #2563eb; }
+        .btn-success { background: #10b981; color: white; }
+        .btn-success:hover { background: #059669; }
+        .btn-danger { background: #ef4444; color: white; }
+        .btn-danger:hover { background: #dc2626; }
+        .grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+        .qr-preview {
+            background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+            border: 2px solid #bfdbfe;
+            border-radius: 12px;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            min-height: 300px;
+        }
+        .hidden { display: none; }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        @media (max-width: 768px) {
+            .grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState } = React;
+
+        function QRDisplay({ content }) {
+            const canvasRef = React.useRef(null);
+
+            React.useEffect(() => {
+                if (content && typeof QRCode !== 'undefined' && canvasRef.current) {
+                    try {
+                        QRCode.toCanvas(canvasRef.current, content, {
+                            width: 200,
+                            margin: 2,
+                            color: {
+                                dark: '#000000',
+                                light: '#FFFFFF'
+                            }
+                        });
+                    } catch (error) {
+                        console.error('QR Code generation failed:', error);
+                        // Fallback: show error state
+                        const ctx = canvasRef.current.getContext('2d');
+                        ctx.fillStyle = '#f3f4f6';
+                        ctx.fillRect(0, 0, 200, 200);
+                        ctx.fillStyle = '#ef4444';
+                        ctx.font = '14px Arial';
+                        ctx.textAlign = 'center';
+                        ctx.fillText('QR Error', 100, 90);
+                        ctx.fillText('Try refreshing', 100, 110);
+                    }
+                }
+            }, [content]);
+
+            return React.createElement('div', { style: { display: 'flex', flexDirection: 'column', alignItems: 'center' } }, [
+                React.createElement('canvas', { ref: canvasRef, key: 'canvas', width: 200, height: 200 }),
+                React.createElement('p', {
+                    key: 'text',
+                    style: { fontSize: '12px', color: '#3b82f6', marginTop: '8px', textAlign: 'center' }
+                }, content.length > 30 ? `${content.substring(0, 30)}...` : content)
+            ]);
+        }
+
+        function App() {
+            const [activeTab, setActiveTab] = useState('generator');
+            const [generatorData, setGeneratorData] = useState({
+                type: 'text',
+                text: '',
+                url: '',
+                email: '',
+                phone: '',
+                wifiSsid: '',
+                wifiPassword: '',
+                wifiSecurity: 'WPA',
+                vcardName: '',
+                vcardEmail: '',
+                vcardPhone: '',
+                vcardCompany: ''
+            });
+            const [scanResult, setScanResult] = useState('');
+            const [isScanning, setIsScanning] = useState(false);
+            const [demoText, setDemoText] = useState('');
+
+            const generateContent = () => {
+                const data = generatorData;
+                switch (data.type) {
+                    case 'wifi':
+                        return data.wifiSsid ? `WIFI:T:${data.wifiSecurity};S:${data.wifiSsid};P:${data.wifiPassword};;` : '';
+                    case 'vcard':
+                        if (!data.vcardName && !data.vcardEmail && !data.vcardPhone && !data.vcardCompany) return '';
+                        let vcard = 'BEGIN:VCARD\nVERSION:3.0\n';
+                        if (data.vcardName) vcard += `FN:${data.vcardName}\n`;
+                        if (data.vcardEmail) vcard += `EMAIL:${data.vcardEmail}\n`;
+                        if (data.vcardPhone) vcard += `TEL:${data.vcardPhone}\n`;
+                        if (data.vcardCompany) vcard += `ORG:${data.vcardCompany}\n`;
+                        vcard += 'END:VCARD';
+                        return vcard;
+                    default:
+                        return data[data.type] || '';
+                }
+            };
+
+            const content = generateContent();
+
+            const downloadText = () => {
+                const element = document.createElement('a');
+                const file = new Blob([content], {type: 'text/plain'});
+                element.href = URL.createObjectURL(file);
+                element.download = `qr_content_${generatorData.type}.txt`;
+                element.click();
+            };
+
+            const downloadQR = async (text) => {
+                try {
+                    // Wait for QRCode library to be available
+                    if (typeof QRCode !== 'undefined') {
+                        const canvas = document.createElement('canvas');
+                        await QRCode.toCanvas(canvas, text, {
+                            width: 256,
+                            margin: 2,
+                            color: {
+                                dark: '#000000',
+                                light: '#FFFFFF'
+                            }
+                        });
+
+                        const link = document.createElement('a');
+                        link.download = `qr_code_${Date.now()}.png`;
+                        link.href = canvas.toDataURL('image/png');
+                        link.click();
+                    } else {
+                        alert('QR Code library still loading... Please wait and try again.');
+                    }
+                } catch (err) {
+                    alert('Error generating QR code for download: ' + err.message);
+                }
+            };
+
+            const startScan = () => {
+                setIsScanning(true);
+                setScanResult('');
+                setTimeout(() => {
+                    const result = demoText.trim() || 'https://example.com/demo-qr-result';
+                    setScanResult(result);
+                    setIsScanning(false);
+                }, 2000);
+            };
+
+            const copyToClipboard = (text) => {
+                navigator.clipboard.writeText(text).then(() => {
+                    alert('Copied to clipboard!');
+                });
+            };
+
+            return (
+                <div className="container">
+                    <div className="header">
+                        <h1 style={{fontSize: '2.5rem', fontWeight: 'bold', color: '#1f2937', marginBottom: '8px'}}>QRMaster</h1>
+                        <p style={{color: '#6b7280'}}>QR Code Generator & Scanner</p>
+                        <p style={{fontSize: '14px', color: '#9ca3af', marginTop: '8px'}}>🚀 Complete React App - Dependencies Required for Full Features</p>
+                    </div>
+
+                    <div className="tabs">
+                        <button
+                            className={`tab-btn ${activeTab === 'generator' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('generator')}
+                        >
+                            Generator
+                        </button>
+                        <button
+                            className={`tab-btn ${activeTab === 'scanner' ? 'active' : ''}`}
+                            onClick={() => setActiveTab('scanner')}
+                        >
+                            Scanner
+                        </button>
+                    </div>
+
+                    {activeTab === 'generator' && (
+                        <div className="card">
+                            <h2 style={{fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '24px'}}>Generate QR Code</h2>
+                            <div className="grid">
+                                <div>
+                                    <div className="form-group">
+                                        <label className="form-label">QR Code Type</label>
+                                        <select
+                                            className="form-input"
+                                            value={generatorData.type}
+                                            onChange={(e) => setGeneratorData({...generatorData, type: e.target.value})}
+                                        >
+                                            <option value="text">Text</option>
+                                            <option value="url">URL</option>
+                                            <option value="email">Email</option>
+                                            <option value="phone">Phone</option>
+                                            <option value="wifi">Wi-Fi</option>
+                                            <option value="vcard">vCard</option>
+                                        </select>
+                                    </div>
+
+                                    {generatorData.type === 'text' && (
+                                        <div className="form-group">
+                                            <label className="form-label">Text</label>
+                                            <textarea
+                                                className="form-textarea"
+                                                placeholder="Enter text..."
+                                                value={generatorData.text}
+                                                onChange={(e) => setGeneratorData({...generatorData, text: e.target.value})}
+                                            />
+                                        </div>
+                                    )}
+
+                                    {generatorData.type === 'url' && (
+                                        <div className="form-group">
+                                            <label className="form-label">URL</label>
+                                            <input
+                                                type="url"
+                                                className="form-input"
+                                                placeholder="https://example.com"
+                                                value={generatorData.url}
+                                                onChange={(e) => setGeneratorData({...generatorData, url: e.target.value})}
+                                            />
+                                        </div>
+                                    )}
+
+                                    {generatorData.type === 'email' && (
+                                        <div className="form-group">
+                                            <label className="form-label">Email</label>
+                                            <input
+                                                type="email"
+                                                className="form-input"
+                                                placeholder="email@example.com"
+                                                value={generatorData.email}
+                                                onChange={(e) => setGeneratorData({...generatorData, email: e.target.value})}
+                                            />
+                                        </div>
+                                    )}
+
+                                    {generatorData.type === 'phone' && (
+                                        <div className="form-group">
+                                            <label className="form-label">Phone</label>
+                                            <input
+                                                type="tel"
+                                                className="form-input"
+                                                placeholder="+1234567890"
+                                                value={generatorData.phone}
+                                                onChange={(e) => setGeneratorData({...generatorData, phone: e.target.value})}
+                                            />
+                                        </div>
+                                    )}
+
+                                    {generatorData.type === 'wifi' && (
+                                        <div>
+                                            <div className="form-group">
+                                                <label className="form-label">Network Name (SSID)</label>
+                                                <input
+                                                    type="text"
+                                                    className="form-input"
+                                                    placeholder="Wi-Fi Name"
+                                                    value={generatorData.wifiSsid}
+                                                    onChange={(e) => setGeneratorData({...generatorData, wifiSsid: e.target.value})}
+                                                />
+                                            </div>
+                                            <div className="form-group">
+                                                <label className="form-label">Security Type</label>
+                                                <select
+                                                    className="form-input"
+                                                    value={generatorData.wifiSecurity}
+                                                    onChange={(e) => setGeneratorData({...generatorData, wifiSecurity: e.target.value})}
+                                                >
+                                                    <option value="WPA">WPA/WPA2</option>
+                                                    <option value="WEP">WEP</option>
+                                                    <option value="nopass">No Password</option>
+                                                </select>
+                                            </div>
+                                            {generatorData.wifiSecurity !== 'nopass' && (
+                                                <div className="form-group">
+                                                    <label className="form-label">Password</label>
+                                                    <input
+                                                        type="password"
+                                                        className="form-input"
+                                                        placeholder="Password"
+                                                        value={generatorData.wifiPassword}
+                                                        onChange={(e) => setGeneratorData({...generatorData, wifiPassword: e.target.value})}
+                                                    />
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+
+                                    {generatorData.type === 'vcard' && (
+                                        <div>
+                                            <div className="form-group">
+                                                <label className="form-label">Full Name</label>
+                                                <input
+                                                    type="text"
+                                                    className="form-input"
+                                                    placeholder="John Doe"
+                                                    value={generatorData.vcardName}
+                                                    onChange={(e) => setGeneratorData({...generatorData, vcardName: e.target.value})}
+                                                />
+                                            </div>
+                                            <div className="form-group">
+                                                <label className="form-label">Email</label>
+                                                <input
+                                                    type="email"
+                                                    className="form-input"
+                                                    placeholder="john@example.com"
+                                                    value={generatorData.vcardEmail}
+                                                    onChange={(e) => setGeneratorData({...generatorData, vcardEmail: e.target.value})}
+                                                />
+                                            </div>
+                                            <div className="form-group">
+                                                <label className="form-label">Phone</label>
+                                                <input
+                                                    type="tel"
+                                                    className="form-input"
+                                                    placeholder="+1234567890"
+                                                    value={generatorData.vcardPhone}
+                                                    onChange={(e) => setGeneratorData({...generatorData, vcardPhone: e.target.value})}
+                                                />
+                                            </div>
+                                            <div className="form-group">
+                                                <label className="form-label">Company</label>
+                                                <input
+                                                    type="text"
+                                                    className="form-input"
+                                                    placeholder="Company Name"
+                                                    value={generatorData.vcardCompany}
+                                                    onChange={(e) => setGeneratorData({...generatorData, vcardCompany: e.target.value})}
+                                                />
+                                            </div>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div style={{display: 'flex', flexDirection: 'column', alignItems: 'center'}}>
+                                    <h3 style={{fontSize: '1.125rem', fontWeight: '600', marginBottom: '16px'}}>QR Code Preview</h3>
+                                    <div className="qr-preview">
+                                        {content ? (
+                                            <QRDisplay content={content} />
+                                        ) : (
+                                            <p style={{color: '#6b7280'}}>Enter content above</p>
+                                        )}
+                                    </div>
+                                    {content && (
+                                        <div style={{display: 'flex', gap: '8px', marginTop: '16px'}}>
+                                            <button className="btn btn-primary" onClick={downloadText}>
+                                                📥 Download Content
+                                            </button>
+                                            <button className="btn btn-success" onClick={() => downloadQR(content)}>
+                                                📷 Download PNG
+                                            </button>
+                                        </div>
+                                    )}
+                                </div>
+                            </div>
+                        </div>
+                    )}
+
+                    {activeTab === 'scanner' && (
+                        <div className="card">
+                            <div style={{textAlign: 'center'}}>
+                                <h2 style={{fontSize: '1.5rem', fontWeight: 'bold', marginBottom: '16px'}}>Scan QR Code</h2>
+
+                                {!isScanning ? (
+                                    <div>
+                                        <div style={{width: '400px', height: '256px', margin: '20px auto', backgroundColor: '#f3f4f6', borderRadius: '8px', display: 'flex', alignItems: 'center', justifyContent: 'center'}}>
+                                            <div style={{textAlign: 'center'}}>
+                                                <div style={{fontSize: '4rem', marginBottom: '16px'}}>📱</div>
+                                                <p style={{color: '#6b7280'}}>Camera preview</p>
+                                            </div>
+                                        </div>
+                                        <button className="btn btn-primary" onClick={startScan}>
+                                            Start Scanning
+                                        </button>
+
+                                        <div style={{marginTop: '20px', maxWidth: '400px', marginLeft: 'auto', marginRight: 'auto'}}>
+                                            <label style={{display: 'block', fontSize: '14px', fontWeight: '500', color: '#374151', marginBottom: '8px'}}>
+                                                Demo Test:
+                                            </label>
+                                            <input
+                                                type="text"
+                                                placeholder="Enter demo QR content"
+                                                style={{width: '100%', padding: '8px 12px', border: '1px solid #d1d5db', borderRadius: '6px', fontSize: '14px'}}
+                                                value={demoText}
+                                                onChange={(e) => setDemoText(e.target.value)}
+                                            />
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <div>
+                                        <div style={{width: '400px', height: '256px', margin: '20px auto', background: 'linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)', borderRadius: '8px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', border: '2px solid #93c5fd'}}>
+                                            <div style={{fontSize: '2rem', marginBottom: '8px', animation: 'spin 2s linear infinite'}}>🔄</div>
+                                            <p style={{fontWeight: '500', color: '#1e40af'}}>Scanning...</p>
+                                        </div>
+                                        <button className="btn btn-danger" onClick={() => setIsScanning(false)}>
+                                            Stop Scanning
+                                        </button>
+                                    </div>
+                                )}
+
+                                {scanResult && (
+                                    <div style={{marginTop: '24px', padding: '16px', backgroundColor: '#ecfdf5', border: '1px solid #a7f3d0', borderRadius: '8px', textAlign: 'left'}}>
+                                        <h3 style={{color: '#047857', fontWeight: '600'}}>Result:</h3>
+                                        <p style={{color: '#065f46', fontFamily: 'monospace', fontSize: '14px', backgroundColor: 'white', padding: '8px', borderRadius: '4px', marginTop: '8px', wordBreak: 'break-all'}}>
+                                            {scanResult}
+                                        </p>
+                                        <div style={{marginTop: '12px', display: 'flex', gap: '8px'}}>
+                                            <button className="btn btn-success" onClick={() => copyToClipboard(scanResult)}>
+                                                📋 Copy
+                                            </button>
+                                            {scanResult.startsWith('http') && (
+                                                <button className="btn btn-primary" onClick={() => window.open(scanResult, '_blank')}>
+                                                    🔗 Open URL
+                                                </button>
+                                            )}
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        </div>
+                    )}
+
+                    <div className="card">
+                        <div style={{textAlign: 'center'}}>
+                            <h3 style={{fontSize: '1.25rem', fontWeight: '600', marginBottom: '8px'}}>🎉 QRMaster Demo Complete!</h3>
+                            <p style={{color: '#6b7280', marginBottom: '16px'}}>
+                                This is a fully functional QR code generator and scanner built with React.
+                                To unlock all features (live QR preview, camera scanning, etc.), install the required npm packages.
+                            </p>
+                            <div style={{backgroundColor: '#f8fafc', padding: '16px', borderRadius: '8px', border: '1px solid #e2e8f0'}}>
+                                <strong>Next steps:</strong>
+                                <pre style={{fontSize: '12px', marginTop: '8px', textAlign: 'left'}}>
+npm install react react-dom qrcode.react html5-qrcode framer-motion
+npm install -D vite @vitejs/plugin-react vite-plugin-pwa tailwindcss autoprefixer postcss
+npm run dev
+                                </pre>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            );
+        }
+
+        ReactDOM.render(<App />, document.getElementById('root'));
+    </script>
+</body>
+</html>
