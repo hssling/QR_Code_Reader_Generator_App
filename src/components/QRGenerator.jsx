@@ -1,4 +1,8 @@
 import { useState, useRef } from 'react'
+import QRCode from 'qrcode.react'
+import Papa from 'papaparse'
+import JSZip from 'jszip'
+import QRCodeLib from 'qrcode'
 
 function QRGenerator() {
   const [inputType, setInputType] = useState('text')
@@ -85,9 +89,78 @@ function QRGenerator() {
   }
 
   // Handle batch processing
-  const handleBatchProcess = (csvData) => {
-    // This would process CSV data for batch QR generation
-    console.log('Batch processing:', csvData)
+  const handleBatchProcess = () => {
+    const input = document.createElement('input')
+    input.type = 'file'
+    input.accept = '.csv'
+    input.onchange = (e) => {
+      const file = e.target.files[0]
+      if (file) {
+        processCSVFile(file)
+      }
+    }
+    input.click()
+  }
+
+  const processCSVFile = (file) => {
+    Papa.parse(file, {
+      complete: async function(results) {
+        if (results.data.length === 0) {
+          alert('Empty CSV file')
+          return
+        }
+
+        const zip = new JSZip()
+        let processedCount = 0
+
+        for (let i = 0; i < results.data.length; i++) {
+          const row = results.data[i]
+          if (row.length === 0 || (row.length === 1 && !row[0])) continue // Skip empty rows
+
+          // Assume first column is the content to encode
+          const content = row[0]
+          if (!content) continue
+
+          // Create canvas for QR generation
+          const canvas = document.createElement('canvas')
+          const ctx = canvas.getContext('2d')
+          canvas.width = 256
+          canvas.height = 256
+
+          // Generate QR code data URL
+          try {
+            await QRCodeLib.toCanvas(canvas, content, {
+              width: 256,
+              margin: 4,
+              color: {
+                dark: '#000000',
+                light: '#FFFFFF'
+              }
+            })
+
+            canvas.toBlob((blob) => {
+              zip.file(`qr_${i + 1}_${content.substring(0, 20).replace(/[^a-zA-Z0-9]/g, '_')}.png`, blob)
+              processedCount++
+
+              if (processedCount === results.data.length) {
+                zip.generateAsync({type: 'blob'}).then((content) => {
+                  const link = document.createElement('a')
+                  link.href = URL.createObjectURL(content)
+                  link.download = `batch_qr_codes_${Date.now()}.zip`
+                  link.click()
+                  URL.revokeObjectURL(link.href)
+                  alert(`Batch processing complete! Generated ${processedCount} QR codes.`)
+                })
+              }
+            }, 'image/png')
+          } catch (error) {
+            console.error('Error generating QR for row', i, error)
+          }
+        }
+      },
+      header: false,
+      skipEmptyLines: true
+    })
   }
 
   return (
@@ -280,20 +353,13 @@ function QRGenerator() {
           <h3 className="text-lg font-semibold mb-4">QR Code Preview</h3>
           <div className="bg-white border-2 border-dashed border-gray-300 rounded-lg p-8 mb-4" ref={qrRef}>
             {content ? (
-              <div className="text-center">
-                <div className="w-64 h-64 bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg flex flex-col items-center justify-center border-2 border-blue-200">
-                  <div className="text-6xl mb-4">📱</div>
-                  <div className="text-xs text-gray-600 text-center px-4">
-                    <div className="font-semibold mb-1">QR Code Ready:</div>
-                    <div className="break-all text-sm bg-white p-2 rounded border text-gray-800 max-h-16 overflow-hidden">
-                      {content.length > 50 ? `${content.substring(0, 50)}...` : content}
-                    </div>
-                  </div>
-                </div>
-                <p className="text-xs text-gray-500 mt-2">
-                  Install dependencies to see live QR preview
-                </p>
-              </div>
+              <QRCode
+                value={content}
+                size={256}
+                level="H"
+                includeMargin={true}
+                renderAs="canvas"
+              />
             ) : (
               <div className="w-64 h-64 bg-gray-100 rounded flex items-center justify-center">
                 <span className="text-gray-400 text-sm">Enter content above</span>
@@ -316,7 +382,7 @@ function QRGenerator() {
                 📥 Download SVG
               </button>
               <button
-                onClick={() => handleBatchProcess(null)}
+                onClick={handleBatchProcess}
                 className="px-4 py-2 bg-purple-500 text-white rounded-md hover:bg-purple-600 transition-colors"
               >
                 📄 Batch Process

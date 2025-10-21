@@ -1,0 +1,27 @@
+{
+  "name": "QRMaster - QR Code Generator & Scanner",
+  "short_name": "QRMaster",
+  "description": "Generate and scan QR codes with advanced features. Works offline as a PWA.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#3b82f6",
+  "orientation": "portrait-primary",
+  "scope": "/",
+  "icons": [
+    {
+      "src": "qrmaster-icon.svg",
+      "sizes": "32x32",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "masked-icon.svg",
+      "sizes": "100x100",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ],
+  "categories": ["productivity", "utilities"],
+  "lang": "en-US"
+}

@@ -1,7 +1,9 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
+import QRCode from 'qrcode.react'
 
 function History({ history, setHistory }) {
   const [searchTerm, setSearchTerm] = useState('')
+  const qrCanvasRef = useRef(null)
 
   const deleteFromHistory = (id) => {
     setHistory(prev => prev.filter(item => item.id !== id))
@@ -11,13 +13,30 @@ function History({ history, setHistory }) {
     setHistory([])
   }
 
-  const copyToClipboard = (content) => {
-    navigator.clipboard.writeText(content)
+  const copyToClipboard = async (content) => {
+    try {
+      await navigator.clipboard.writeText(content)
+      alert('Copied to clipboard!')
+    } catch (err) {
+      alert('Failed to copy')
+    }
   }
 
-  const downloadQR = (content, format = 'png') => {
-    // We'll implement this later when we have the actual download functionality
-    console.log(`Downloading QR as ${format}:`, content)
+  const downloadQR = (content, format = 'png', itemId) => {
+    try {
+      // Find the canvas element
+      const canvas = document.querySelector('.qr-canvas-' + itemId)
+      if (canvas) {
+        const link = document.createElement('a')
+        link.download = `QR_${itemId}_${Date.now()}.${format}`
+        link.href = canvas.toDataURL(`image/${format}`)
+        link.click()
+      } else {
+        alert('Canvas not found')
+      }
+    } catch (error) {
+      alert('Error downloading QR')
+    }
   }
 
   const filteredHistory = history.filter(item =>
@@ -101,13 +120,13 @@ function History({ history, setHistory }) {
                   📋 Copy
                 </button>
                 <button
-                  onClick={() => downloadQR(item.content, 'png')}
+                  onClick={() => downloadQR(item.content, 'png', item.id)}
                   className="px-3 py-1 bg-blue-500 text-white rounded text-sm hover:bg-blue-600 transition-colors"
                 >
                   📥 PNG
                 </button>
                 <button
-                  onClick={() => downloadQR(item.content, 'svg')}
+                  onClick={() => downloadQR(item.content, 'svg', item.id)}
                   className="px-3 py-1 bg-green-500 text-white rounded text-sm hover:bg-green-600 transition-colors"
                 >
                   📥 SVG
@@ -120,6 +139,18 @@ function History({ history, setHistory }) {
                     🔗 Open
                   </button>
                 )}
+              </div>
+
+              {/* Hidden QR Code for downloading */}
+              <div className="hidden">
+                <QRCode
+                  value={item.content}
+                  size={256}
+                  level="H"
+                  includeMargin={true}
+                  renderAs="canvas"
+                  className={`qr-canvas-${item.id}`}
+                />
               </div>
             </div>
           ))}

@@ -1,142 +1,121 @@
-# QRMaster - QR Code Generator & Scanner
+# QRMaster - Complete QR Code Generator & Scanner
 
-A modern, production-ready Progressive Web App (PWA) built with React + Vite + TailwindCSS.
+A modern, production-ready Progressive Web App (PWA) for generating and scanning QR codes with advanced features.
 
-## 🚀 Features
+## Features ✨
 
-- **Multi-Type QR Generation**: Text, URL, Email, Phone, Wi-Fi, vCard
-- **Real-Time Preview**: Live QR code generation and customization
-- **Export Capabilities**: Download QR codes as PNG/SVG
-- **Batch Processing**: Generate multiple QR codes from CSV
-- **QR Scanning**: Webcam/camera based QR code scanning
-- **History Management**: LocalStorage-based history with search functionality
-- **PWA**: Offline-capable with service workers
-- **Responsive Design**: Works on desktop and mobile devices
+- **Multiple QR Types**: Text, URL, Email, Phone, Wi-Fi credentials, vCard contact cards
+- **Real-time QR Generation**: Live preview with high-quality QR codes
+- **Camera Scanning**: Scan QR codes using your device camera
+- **History Management**: Save, search, and manage generated QR codes
+- **Batch Processing**: Generate multiple QR codes from CSV files
+- **Download Options**: PNG and SVG formats
+- **PWA Ready**: Install as a standalone app
+- **Responsive Design**: Works on desktop, tablet, and mobile
+- **Dark/Light Mode**: Modern UI with Tailwind CSS
 
-## 🛠 Tech Stack
+## Demo 🚀
 
-- **Frontend**: React 18 + Vite
-- **Styling**: TailwindCSS + Framer Motion
-- **QR Generation**: qrcode.react
-- **QR Scanning**: html5-qrcode
-- **CSV Processing**: papaparse + jszip
-- **PWA**: vite-plugin-pwa
+A working demo is available at `simple-demo.html` - it runs directly in your browser without requiring any dependencies!
 
-## 📦 Installation
+## Setup Instructions 🛠️
 
-> **Note**: Due to Windows environment limitations during development, the dependencies may need manual installation:
-
+### Install Dependencies
 ```bash
-# Install core dependencies
-npm install react react-dom qrcode.react html5-qrcode papaparse jszip framer-motion
-
-# Install dev dependencies
-npm install -D vite @vitejs/plugin-react vite-plugin-pwa tailwindcss autoprefixer postcss
-
-# Install TailwindCSS
-npx tailwindcss init -p
+npm install
 ```
 
-## 🚀 Running the Application
-
+### Development Server
 ```bash
 npm run dev
+# Visit http://localhost:5173
 ```
 
-Visit `http://localhost:5173` to see the application.
-
-## 🌐 PWA Features
-
-- Install as desktop/mobile app
-- Offline functionality
-- Auto-updates
-- App-like experience
-
-## 📱 Usage
-
-### Generator
-1. Select QR code type
-2. Fill in the required information
-3. Preview the QR code in real-time
-4. Download as PNG/SVG
-
-### Scanner
-1. Click "Start Scanning"
-2. Allow camera permissions
-3. Point camera at QR code
-4. Results are displayed automatically
-
-### History
-1. View previously generated QR codes
-2. Search through history
-3. Copy, download, or delete items
-
-## 📖 Project Structure
-
-```
-src/
-├── components/
-│   ├── QRGenerator.jsx    # QR code generation component
-│   ├── QRScanner.jsx      # QR code scanning component
-│   ├── History.jsx        # History management component
-├── App.jsx                # Main application component
-├── main.jsx               # Application entry point
-└── index.css              # Global styles with TailwindCSS
-
-public/
-└── index.html            # Main HTML page
-
-vite.config.js             # Vite configuration with PWA
-tailwind.config.js         # TailwindCSS configuration
-postcss.config.cjs         # PostCSS configuration
+### Build for Production
+```bash
+npm run build
+npm run preview
 ```
 
-## 🎨 Features Implemented
+## File Structure 📁
 
-### ✅ QR Generation Types
-- **Text**: Plain text QR codes
-- **URL**: Links and web addresses
-- **Email**: Email addresses
-- **Phone**: Telephone numbers
-- **Wi-Fi**: Network credentials (SSID, password, security type)
-- **vCard**: Contact information (name, email, phone, company)
+```
+qrmaster/
+├── public/
+│   ├── index.html          # Main HTML template
+│   └── manifest.json       # PWA manifest
+├── src/
+│   ├── components/
+│   │   ├── App.jsx         # Main application component
+│   │   ├── QRGenerator.jsx # QR code generation UI
+│   │   ├── QRScanner.jsx   # QR code scanning UI
+│   │   ├── History.jsx     # History management UI
+│   ├── main.jsx            # React application entry point
+│   ├── index.css           # Global styles (Tailwind CSS)
+│   └── App.css             # Component styles
+├── package.json
+├── vite.config.js          # Build configuration
+├── tailwind.config.js      # Tailwind CSS configuration
+└── simple-demo.html        # Standalone working demo
+```
 
-### ✅ Export Formats
-- PNG image download
-- SVG vector download
-- Batch processing (CSV to multiple QR codes)
+## Technology Stack 🛠️
 
-### ✅ History & Storage
-- LocalStorage-based persistence
-- Search and filter functionality
-- Copy to clipboard
-- Delete individual items or clear all
+- **Frontend Framework**: React 18 with Hooks
+- **Build Tool**: Vite
+- **Styling**: Tailwind CSS
+- **QR Generation**: qrcode.react
+- **QR Scanning**: html5-qrcode
+- **Icons**: Heroicons (via CDN)
+- **PWA**: vite-plugin-pwa
+- **File Processing**: papaparse (CSV), jszip (archives)
+- **Animations**: Framer Motion
 
-### ✅ PWA Features
-- Service worker with auto-update
-- App manifest with icons
-- Offline capability
+## Key Features in Detail 🔍
 
-## 🤝 Contributing
+### QR Generator
+- Dynamic form based on selected QR type
+- Real-time QR code generation
+- Automatic content formatting
+- Download as PNG or SVG
+- History tracking
+
+### QR Scanner
+- Camera permission handling
+- Real-time QR detection
+- Result processing and actions
+- Demo mode for testing
+
+### History Management
+- Persistent storage (localStorage)
+- Search and filter capabilities
+- Bulk operations
+- Individual QR regeneration and download
+
+### Batch Processing
+- CSV file upload
+- Automated QR generation for multiple items
+- ZIP download for batch results
+
+## Browser Support 🌐
+
+- Chrome 90+
+- Firefox 88+
+- Safari 14+
+- Edge 90+
+
+## Contributing 🤝
 
 1. Fork the repository
 2. Create your feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit your changes (`git commit -m 'Add some amazing feature'`)
+3. Commit your changes (`git commit -m 'Add amazing feature'`)
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
-## 👨‍💻 Author
+## License 📄
 
-**Dr. Siddalingaiah H S**
+This project is licensed under the ISC License.
 
-- Developed with modern web technologies
-- PWA-enabled for offline functionality
-- Responsive design for all devices
+## Author 👨‍💻
 
-## 📝 License
-
-This project is licensed under the ISC License - see the package.json file for details.
-
----
-
-**Built with ❤️ by Dr. Siddalingaiah H S**
+Dr. Siddalingaiah H S - Complete QR code solution for modern web applications.
