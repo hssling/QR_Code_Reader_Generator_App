@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group android:scaleX="0.8"
+           android:scaleY="0.8"
+           android:translateX="13.5"
+           android:translateY="13.5">
+        <!-- QR code pattern in white -->
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M20,20 L32,20 L32,32 L20,32 Z M36,20 L48,20 L48,32 L36,32 Z M32,36 L32,48 L20,48 L20,36 Z"/>
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M52,20 L88,20 L88,56 L52,56 Z"/>
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M20,52 L56,52 L56,88 L20,88 Z"/>
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M60,60 L72,60 L72,72 L60,72 Z"/>
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M76,60 L88,60 L88,72 L76,72 Z"/>
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M60,76 L72,76 L72,88 L60,88 Z"/>
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M76,76 L88,76 L88,88 L76,88 Z"/>
+    </group>
+</vector>
