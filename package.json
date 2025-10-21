@@ -29,6 +29,6 @@
     "postcss": "^8.5.1"
   },
   "keywords": ["qr", "qrcode", "generator", "scanner", "pwa", "react", "vite"],
-  "author": "",
+  "author": "Dr. Siddalingaiah H S",
   "license": "ISC"
 }

@@ -125,10 +125,18 @@ postcss.config.cjs         # PostCSS configuration
 4. Push to the branch (`git push origin feature/amazing-feature`)
 5. Open a Pull Request
 
+## 👨‍💻 Author
+
+**Dr. Siddalingaiah H S**
+
+- Developed with modern web technologies
+- PWA-enabled for offline functionality
+- Responsive design for all devices
+
 ## 📝 License
 
 This project is licensed under the ISC License - see the package.json file for details.
 
 ---
 
-**Built with ❤️ for the modern web**
+**Built with ❤️ by Dr. Siddalingaiah H S**
